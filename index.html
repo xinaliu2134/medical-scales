@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Medical Scales Database — searchable library of validated medical and psychological assessment scales with interactive calculators for public-domain instruments.">
+<meta name="keywords" content="medical scales, PHQ-9, GAD-7, clinical assessment, psychometric, rating scales, validated questionnaires">
+<meta name="author" content="Dr. Nana Liu">
+<title>Medical Scales Database | Validated Clinical Assessment Library</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f1eb;
+    --surface: #fffdf9;
+    --surface2: #f0ebe2;
+    --border: #d4c9b8;
+    --text: #1a1610;
+    --text-muted: #6b5e4a;
+    --accent: #2d5a3d;
+    --accent-light: #4a8a5d;
+    --accent-pale: #e8f2ec;
+    --danger: #8b2c2c;
+    --danger-pale: #f8ebeb;
+    --gold: #b5860d;
+    --gold-pale: #fdf6e3;
+    --shadow: 0 2px 12px rgba(26,22,16,0.08);
+    --shadow-lg: 0 8px 32px rgba(26,22,16,0.12);
+    --radius: 4px;
+    --radius-lg: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header { background: var(--accent); color: white; position: relative; overflow: hidden; }
+  header::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.03) 20px, rgba(255,255,255,0.03) 40px);
+  }
+  .header-inner {
+    position: relative; max-width: 1200px; margin: 0 auto;
+    padding: 40px 32px 36px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap;
+  }
+  .header-title h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 400; letter-spacing: -0.5px; line-height: 1.1; margin-bottom: 8px;
+  }
+  .header-title .subtitle {
+    font-family: 'Noto Serif SC', serif; font-size: 15px; opacity: 0.75; letter-spacing: 2px;
+  }
+  .header-title .tagline {
+    font-size: 11px; opacity: 0.6; letter-spacing: 1px; margin-top: 6px; text-transform: uppercase;
+  }
+  .lang-toggle {
+    display: flex; border: 1px solid rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; flex-shrink: 0;
+  }
+  .lang-btn {
+    background: none; border: none; color: rgba(255,255,255,0.6);
+    padding: 8px 16px; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1px;
+  }
+  .lang-btn.active { background: rgba(255,255,255,0.15); color: white; }
+
+  .nav-bar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow);
+  }
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 32px;
+    display: flex; gap: 0; overflow-x: auto; scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    padding: 14px 20px; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1px;
+    color: var(--text-muted); white-space: nowrap; text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 32px; }
+
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Search bar */
+  .search-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 16px; margin-bottom: 24px; box-shadow: var(--shadow);
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  }
+  .search-bar input[type="text"], .search-bar select {
+    font-family: 'DM Mono', monospace; font-size: 13px;
+    padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--bg); color: var(--text);
+  }
+  .search-bar input[type="text"] { flex: 1; min-width: 200px; }
+  .search-bar label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+
+  /* Catalog layout */
+  .catalog { display: grid; grid-template-columns: 240px 1fr; gap: 28px; }
+  @media (max-width: 820px) { .catalog { grid-template-columns: 1fr; } }
+
+  .sidebar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 16px; box-shadow: var(--shadow); height: fit-content; position: sticky; top: 70px;
+  }
+  .sidebar h3 {
+    font-family: 'DM Serif Display', serif; font-size: 16px; font-weight: 400;
+    color: var(--accent); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .cat-link {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 10px; border-radius: var(--radius); cursor: pointer;
+    font-size: 12px; color: var(--text); transition: all 0.15s;
+  }
+  .cat-link:hover { background: var(--accent-pale); }
+  .cat-link.active { background: var(--accent); color: white; }
+  .cat-link .count {
+    font-size: 10px; opacity: 0.7; padding: 2px 7px; border-radius: 10px;
+    background: rgba(0,0,0,0.06);
+  }
+  .cat-link.active .count { background: rgba(255,255,255,0.2); }
+
+  .scale-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .scale-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 18px; box-shadow: var(--shadow); cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .scale-card:hover {
+    transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--accent-light);
+  }
+  .scale-card .scale-name {
+    font-family: 'DM Serif Display', serif; font-size: 18px; font-weight: 400; color: var(--accent);
+    line-height: 1.2;
+  }
+  .scale-card .scale-zh {
+    font-family: 'Noto Serif SC', serif; font-size: 12px; color: var(--text-muted);
+  }
+  .scale-card .scale-purpose { font-size: 12px; color: var(--text); margin-top: 4px; }
+  .scale-card .scale-tags {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .tag {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 3px 8px; border-radius: 10px; background: var(--surface2); color: var(--text-muted);
+  }
+  .tag.free { background: var(--accent-pale); color: var(--accent); }
+  .tag.copyrighted { background: var(--gold-pale); color: var(--gold); }
+  .tag.calc { background: var(--accent); color: white; }
+
+  /* Detail panel */
+  .detail-back {
+    display: inline-block; margin-bottom: 16px; padding: 7px 14px; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    font-family: 'DM Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-muted);
+  }
+  .detail-back:hover { color: var(--accent); border-color: var(--accent); }
+
+  .detail-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 32px; box-shadow: var(--shadow);
+  }
+  .detail-card h2 {
+    font-family: 'DM Serif Display', serif; font-size: 32px; font-weight: 400; color: var(--accent); line-height: 1.1;
+  }
+  .detail-card .zh-name {
+    font-family: 'Noto Serif SC', serif; font-size: 16px; color: var(--text-muted); margin-top: 4px;
+  }
+  .detail-card .meta-row {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px;
+  }
+  .detail-section {
+    margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--border);
+  }
+  .detail-section h3 {
+    font-family: 'DM Serif Display', serif; font-size: 18px; font-weight: 400; color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .detail-section p, .detail-section li { font-size: 13px; color: var(--text); margin-bottom: 6px; }
+  .detail-section ul { margin-left: 20px; }
+
+  .disclaimer {
+    background: var(--gold-pale); border-left: 3px solid var(--gold);
+    padding: 12px 16px; margin: 18px 0; border-radius: var(--radius); font-size: 12px; color: var(--text);
+  }
+  .crisis {
+    background: var(--danger-pale); border-left: 3px solid var(--danger);
+    padding: 14px 18px; margin: 16px 0; border-radius: var(--radius); font-size: 13px; color: var(--danger);
+  }
+  .crisis strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  /* Calculator */
+  .calculator {
+    background: var(--accent-pale); border: 1px solid var(--accent-light); border-radius: var(--radius-lg);
+    padding: 24px; margin-top: 22px;
+  }
+  .calculator h3 {
+    font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--accent); margin-bottom: 4px;
+  }
+  .calc-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+  .calc-q {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 10px;
+  }
+  .calc-q .q-text { font-size: 13px; margin-bottom: 10px; }
+  .calc-q .q-text .num { color: var(--accent); font-weight: 500; margin-right: 6px; }
+  .calc-options {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .calc-options label {
+    flex: 1; min-width: 120px; cursor: pointer;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--bg); font-size: 11px; text-align: center; transition: all 0.15s;
+  }
+  .calc-options label:hover { border-color: var(--accent-light); }
+  .calc-options input[type="radio"] { display: none; }
+  .calc-options input[type="radio"]:checked + span {
+    color: var(--accent); font-weight: 500;
+  }
+  .calc-options label:has(input:checked) {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+  .calc-options label:has(input:checked) span { color: white; }
+
+  .calc-checkbox {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; margin-bottom: 8px; cursor: pointer; font-size: 13px;
+  }
+  .calc-checkbox:has(input:checked) {
+    background: var(--accent-pale); border-color: var(--accent);
+  }
+  .calc-checkbox input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+  .calc-checkbox .pts { margin-left: auto; font-size: 11px; color: var(--text-muted); }
+
+  .calc-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    padding: 10px 18px; border-radius: var(--radius); cursor: pointer; border: 1px solid var(--accent);
+    background: var(--accent); color: white; transition: all 0.15s;
+  }
+  .btn:hover { background: var(--accent-light); border-color: var(--accent-light); }
+  .btn.secondary { background: transparent; color: var(--accent); }
+  .btn.secondary:hover { background: var(--accent-pale); color: var(--accent); }
+
+  .calc-result {
+    margin-top: 18px; padding: 20px; background: var(--surface);
+    border: 2px solid var(--accent); border-radius: var(--radius-lg); display: none;
+  }
+  .calc-result.show { display: block; }
+  .calc-result .score {
+    font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--accent); line-height: 1;
+  }
+  .calc-result .score-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-top: 4px;
+  }
+  .calc-result .interpretation {
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px;
+  }
+  .calc-result .severity {
+    display: inline-block; padding: 4px 12px; border-radius: 12px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    background: var(--accent); color: white; margin-bottom: 8px;
+  }
+  .calc-result.minimal .severity { background: var(--accent-light); }
+  .calc-result.mild { border-color: var(--gold); }
+  .calc-result.mild .severity { background: var(--gold); }
+  .calc-result.moderate { border-color: #d97742; }
+  .calc-result.moderate .severity { background: #d97742; }
+  .calc-result.severe { border-color: var(--danger); }
+  .calc-result.severe .severity { background: var(--danger); }
+
+  /* References */
+  .ref-list { display: grid; gap: 14px; }
+  .ref-cat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px;
+  }
+  .ref-cat h3 {
+    font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--accent);
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .ref-cat li { font-size: 12px; margin: 8px 0; padding-left: 16px; text-indent: -16px; }
+
+  /* About */
+  .about-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px;
+    box-shadow: var(--shadow); max-width: 800px; margin: 0 auto;
+  }
+  .about-card h2 {
+    font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--accent); margin-bottom: 14px;
+  }
+  .about-card p { font-size: 13px; margin-bottom: 12px; }
+  .about-card h3 {
+    font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--accent);
+    margin: 22px 0 8px;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--accent); color: rgba(255,255,255,0.85); margin-top: 60px; padding: 36px 32px 28px;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px;
+  }
+  footer h4 {
+    font-family: 'DM Serif Display', serif; font-size: 16px; font-weight: 400; color: white;
+    margin-bottom: 10px;
+  }
+  footer p, footer a, footer li { font-size: 12px; color: rgba(255,255,255,0.75); line-height: 1.7; }
+  footer a:hover { color: white; }
+  footer ul { list-style: none; }
+  .footer-bottom {
+    max-width: 1200px; margin: 28px auto 0; padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    font-size: 11px; color: rgba(255,255,255,0.55); text-align: center;
+  }
+
+  @media print {
+    header, .nav-bar, .sidebar, .search-bar, .detail-back, .calc-actions, footer { display: none !important; }
+    .container { padding: 0; }
+    .calc-result { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <h1>Medical Scales Database</h1>
+      <div class="subtitle">医学量表数据库</div>
+      <div class="tagline">Validated Clinical & Psychological Assessment Library</div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="zh">中文</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-tab="catalog">Catalog</button>
+    <button class="nav-tab" data-tab="references">References</button>
+    <button class="nav-tab" data-tab="about">About</button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Catalog Panel -->
+  <div class="panel active" id="panel-catalog">
+    <div class="search-bar">
+      <input type="text" id="search" placeholder="Search by name, keyword, or category…">
+      <select id="filter-copy">
+        <option value="">All copyright</option>
+        <option value="free">Free / Public domain</option>
+        <option value="copyrighted">Copyrighted</option>
+      </select>
+      <select id="filter-admin">
+        <option value="">All administration</option>
+        <option value="self">Self-report</option>
+        <option value="clinician">Clinician-administered</option>
+      </select>
+      <label><input type="checkbox" id="filter-calc"> Has calculator</label>
+    </div>
+
+    <div class="catalog">
+      <aside class="sidebar">
+        <h3>Categories</h3>
+        <div id="cat-list"></div>
+      </aside>
+      <main>
+        <div class="scale-grid" id="scale-grid"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="panel" id="panel-detail">
+    <button class="detail-back" id="back-btn">← Back to catalog</button>
+    <div id="detail-content"></div>
+  </div>
+
+  <!-- References Panel -->
+  <div class="panel" id="panel-references">
+    <div class="ref-list" id="ref-list"></div>
+  </div>
+
+  <!-- About Panel -->
+  <div class="panel" id="panel-about">
+    <div class="about-card">
+      <h2>About this Database</h2>
+      <p>The Medical Scales Database is a curated, searchable library of validated medical and psychological assessment scales used in clinical research, primary care, and specialist practice. Each entry provides scoring instructions, psychometric properties, copyright status, and primary references — so clinicians, researchers, and students can find the right instrument quickly.</p>
+      <p>For genuinely public-domain scales (PHQ-9, GAD-7, WHO-5, EPDS, AUDIT, CHA<sub>2</sub>DS<sub>2</sub>-VASc, HAS-BLED, APGAR, GCS, qSOFA, and others), the database includes a fully interactive scoring calculator with severity interpretation. Copyrighted instruments (BDI-II, MMSE, etc.) are included as informational entries only, with links to authorized sources.</p>
+      <h3>Disclaimer</h3>
+      <p>This resource is for educational and research purposes only. It is not a substitute for clinical judgment, diagnosis, or treatment. Always verify scoring rules and cutoffs against the original validated source before applying any instrument in a clinical setting.</p>
+      <h3>Crisis resources</h3>
+      <p>If you or someone you know is in crisis, please contact local emergency services. International directory: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>. In the Netherlands: 113 Zelfmoordpreventie (0800-0113).</p>
+      <h3>Author</h3>
+      <p>Curated by Dr. Nana Liu, PhD — Erasmus MC, Rotterdam. Contact: <a href="mailto:nana@epidatakit.com">nana@epidatakit.com</a></p>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h4>Medical Scales Database</h4>
+      <p>A curated library of validated clinical and psychological assessment instruments with interactive scoring for public-domain scales.</p>
+    </div>
+    <div>
+      <h4>Related tools</h4>
+      <ul>
+        <li><a href="../sample-size-calculator/index.html">Sample Size Calculator</a></li>
+        <li><a href="../clinical-randomization/index.html">Clinical Randomization</a></li>
+        <li><a href="../study-design-assistant/index.html">Study Design Assistant</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Author</h4>
+      <p>Dr. Nana Liu, PhD<br>Erasmus MC, Rotterdam<br><a href="mailto:nana@epidatakit.com">nana@epidatakit.com</a></p>
+    </div>
+    <div>
+      <h4>Disclaimer</h4>
+      <p>For educational and research purposes only. Not a substitute for clinical judgment. Verify scoring with the original published source before clinical use.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dr. Nana Liu · Medical Scales Database · v1.0</div>
+</footer>
+
+<script>
+/* ============================================================
+   SCALES DATA
+   ============================================================ */
+const CATEGORIES = [
+  { id: 'mental',     en: 'Mental Health',     zh: '精神健康' },
+  { id: 'qol',        en: 'Quality of Life',   zh: '生活质量' },
+  { id: 'pain',       en: 'Pain',              zh: '疼痛' },
+  { id: 'function',   en: 'Functional Status', zh: '功能状态' },
+  { id: 'cardio',     en: 'Cardiology',        zh: '心血管' },
+  { id: 'onco',       en: 'Oncology',          zh: '肿瘤' },
+  { id: 'peds',       en: 'Pediatric',         zh: '儿科' },
+  { id: 'critical',   en: 'Critical Care',     zh: '重症' },
+  { id: 'rheum',      en: 'Rheumatology',      zh: '风湿' },
+  { id: 'diabetes',   en: 'Diabetes',          zh: '糖尿病' },
+];
+
+const SCALES = [
+  /* ---------------- MENTAL HEALTH ---------------- */
+  {
+    id: 'phq9', cat: 'mental', name: 'PHQ-9', zh: '患者健康问卷-9',
+    full: 'Patient Health Questionnaire-9',
+    purpose: 'Screens and measures severity of depression in primary care and clinical settings.',
+    admin: 'self', time: '2–5 min', age: '12+', items: 9,
+    scoring: 'Sum of 9 items (each 0–3). Total range 0–27.',
+    cutoffs: '0–4 Minimal · 5–9 Mild · 10–14 Moderate · 15–19 Moderately Severe · 20–27 Severe',
+    psych: 'Cronbach\'s α ≈ 0.86–0.89; sensitivity 88%, specificity 88% for major depression at cutoff ≥10.',
+    copyright: 'free',
+    copyNote: 'Public domain. Developed by Drs. Spitzer, Williams, Kroenke and colleagues with an educational grant from Pfizer. No permission required.',
+    source: 'https://www.phqscreeners.com',
+    ref: 'Kroenke K, Spitzer RL, Williams JBW. The PHQ-9: validity of a brief depression severity measure. J Gen Intern Med. 2001;16(9):606–613.',
+    calc: 'phq9'
+  },
+  {
+    id: 'gad7', cat: 'mental', name: 'GAD-7', zh: '广泛性焦虑障碍量表-7',
+    full: 'Generalized Anxiety Disorder-7',
+    purpose: 'Screens for and measures severity of generalized anxiety disorder.',
+    admin: 'self', time: '2–3 min', age: '12+', items: 7,
+    scoring: 'Sum of 7 items (each 0–3). Total range 0–21.',
+    cutoffs: '0–4 Minimal · 5–9 Mild · 10–14 Moderate · 15–21 Severe',
+    psych: 'Cronbach\'s α ≈ 0.92; sensitivity 89%, specificity 82% for GAD at cutoff ≥10.',
+    copyright: 'free',
+    copyNote: 'Public domain. Free for clinical and research use.',
+    source: 'https://www.phqscreeners.com',
+    ref: 'Spitzer RL, Kroenke K, Williams JBW, Löwe B. A brief measure for assessing generalized anxiety disorder: the GAD-7. Arch Intern Med. 2006;166(10):1092–1097.',
+    calc: 'gad7'
+  },
+  {
+    id: 'pss10', cat: 'mental', name: 'PSS-10', zh: '感知压力量表-10',
+    full: 'Perceived Stress Scale-10',
+    purpose: 'Measures the degree to which situations in one\'s life are appraised as stressful over the past month.',
+    admin: 'self', time: '5 min', age: 'Adult', items: 10,
+    scoring: 'Each item 0–4. Items 4, 5, 7, 8 are reverse-scored. Sum gives total 0–40.',
+    cutoffs: '0–13 Low · 14–26 Moderate · 27–40 High perceived stress',
+    psych: 'Cronbach\'s α ≈ 0.78; widely validated across populations and languages.',
+    copyright: 'free',
+    copyNote: 'Free for non-profit academic and educational research use (per Sheldon Cohen\'s lab).',
+    source: 'https://www.cmu.edu/dietrich/psychology/stress-immunity-disease-lab/scales/',
+    ref: 'Cohen S, Kamarck T, Mermelstein R. A global measure of perceived stress. J Health Soc Behav. 1983;24(4):385–396.',
+    calc: 'pss10'
+  },
+  {
+    id: 'who5', cat: 'mental', name: 'WHO-5', zh: '世界卫生组织五项幸福指数',
+    full: 'WHO-5 Well-Being Index',
+    purpose: 'Brief measure of subjective psychological well-being; also used as a depression screener.',
+    admin: 'self', time: '1 min', age: '9+', items: 5,
+    scoring: 'Sum 5 positive items (each 0–5), then multiply by 4. Score range 0–100.',
+    cutoffs: '≤50 suggests low well-being; ≤28 suggests likely depression — consider further assessment.',
+    psych: 'Cronbach\'s α ≈ 0.84; sensitivity 86%, specificity 81% for depression at cutoff ≤50.',
+    copyright: 'free',
+    copyNote: 'Free to use without permission, with citation. Available in 30+ languages.',
+    source: 'https://www.psykiatri-regionh.dk/who-5/',
+    ref: 'Topp CW, Østergaard SD, Søndergaard S, Bech P. The WHO-5 Well-Being Index: a systematic review of the literature. Psychother Psychosom. 2015;84(3):167–176.',
+    calc: 'who5'
+  },
+  {
+    id: 'epds', cat: 'mental', name: 'EPDS', zh: '爱丁堡产后抑郁量表',
+    full: 'Edinburgh Postnatal Depression Scale',
+    purpose: 'Screens for depression in pregnancy and the postnatal period.',
+    admin: 'self', time: '5 min', age: 'Adult (perinatal)', items: 10,
+    scoring: 'Each item 0–3. Items 3, 5–10 reverse-scored. Total 0–30.',
+    cutoffs: '≥10 possible depression · ≥13 probable depression · Item 10 (self-harm) > 0 requires immediate review.',
+    psych: 'Cronbach\'s α ≈ 0.87; widely validated in over 60 languages.',
+    copyright: 'free',
+    copyNote: 'Free for clinical use with attribution to the authors and the British Journal of Psychiatry.',
+    source: 'https://psychology-tools.com/test/epds',
+    ref: 'Cox JL, Holden JM, Sagovsky R. Detection of postnatal depression. Development of the 10-item Edinburgh Postnatal Depression Scale. Br J Psychiatry. 1987;150:782–786.',
+    calc: 'epds'
+  },
+  {
+    id: 'audit', cat: 'mental', name: 'AUDIT', zh: '酒精使用障碍筛查量表',
+    full: 'Alcohol Use Disorders Identification Test',
+    purpose: 'WHO-developed screen for hazardous and harmful alcohol consumption.',
+    admin: 'self', time: '2–4 min', age: 'Adult', items: 10,
+    scoring: 'Items 1–8 score 0–4; items 9–10 score 0, 2, or 4. Total 0–40.',
+    cutoffs: '0–7 Low risk · 8–15 Hazardous · 16–19 Harmful · 20+ Possible dependence (consider further evaluation).',
+    psych: 'Sensitivity 51–97%, specificity 78–96% across cutoffs and populations.',
+    copyright: 'free',
+    copyNote: 'WHO publication. Free to use, copy, and translate with attribution.',
+    source: 'https://www.who.int/publications/i/item/audit-the-alcohol-use-disorders-identification-test-guidelines-for-use-in-primary-health-care',
+    ref: 'Babor TF, Higgins-Biddle JC, Saunders JB, Monteiro MG. AUDIT: Guidelines for Use in Primary Care. 2nd ed. WHO; 2001.',
+    calc: 'audit'
+  },
+  {
+    id: 'bdi2', cat: 'mental', name: 'BDI-II', zh: '贝克抑郁量表-II',
+    full: 'Beck Depression Inventory-II',
+    purpose: 'Measures severity of depression in adolescents and adults.',
+    admin: 'self', time: '5–10 min', age: '13+', items: 21,
+    scoring: 'Sum 21 items (each 0–3). Total 0–63.',
+    cutoffs: '0–13 Minimal · 14–19 Mild · 20–28 Moderate · 29–63 Severe',
+    psych: 'Cronbach\'s α ≈ 0.91; test–retest r ≈ 0.93.',
+    copyright: 'copyrighted',
+    copyNote: 'Copyrighted by Pearson Assessments. Purchase required; not redistributable. No interactive calculator provided here.',
+    source: 'https://www.pearsonassessments.com/store/usassessments/en/Store/Professional-Assessments/Personality-%26-Biopsychosocial/Beck-Depression-Inventory-II/p/100000159.html',
+    ref: 'Beck AT, Steer RA, Brown GK. Manual for the Beck Depression Inventory-II. San Antonio, TX: Psychological Corporation; 1996.',
+  },
+  {
+    id: 'hamd', cat: 'mental', name: 'HAM-D', zh: '汉密尔顿抑郁量表',
+    full: 'Hamilton Depression Rating Scale',
+    purpose: 'Clinician-administered scale for severity of depression in patients already diagnosed.',
+    admin: 'clinician', time: '15–20 min', age: 'Adult', items: 17,
+    scoring: 'Items scored 0–2 or 0–4 depending on item; common 17-item total 0–52.',
+    cutoffs: '0–7 Normal · 8–13 Mild · 14–18 Moderate · 19–22 Severe · ≥23 Very severe',
+    psych: 'Inter-rater reliability r ≈ 0.84; widely used as gold-standard outcome in trials.',
+    copyright: 'free',
+    copyNote: 'Public domain. Original 1960 publication; multiple validated versions exist.',
+    source: '',
+    ref: 'Hamilton M. A rating scale for depression. J Neurol Neurosurg Psychiatry. 1960;23:56–62.',
+  },
+  {
+    id: 'hama', cat: 'mental', name: 'HAM-A', zh: '汉密尔顿焦虑量表',
+    full: 'Hamilton Anxiety Rating Scale',
+    purpose: 'Clinician-administered scale for severity of anxiety symptoms.',
+    admin: 'clinician', time: '10–15 min', age: 'Adult', items: 14,
+    scoring: 'Each item 0–4. Total 0–56.',
+    cutoffs: '<17 Mild · 18–24 Mild–moderate · 25–30 Moderate–severe · >30 Severe',
+    psych: 'Inter-rater reliability r ≈ 0.89.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: '',
+    ref: 'Hamilton M. The assessment of anxiety states by rating. Br J Med Psychol. 1959;32(1):50–55.',
+  },
+  {
+    id: 'pcl5', cat: 'mental', name: 'PCL-5', zh: 'PTSD检查表 (DSM-5)',
+    full: 'PTSD Checklist for DSM-5',
+    purpose: 'Self-report measure of the 20 DSM-5 symptoms of posttraumatic stress disorder.',
+    admin: 'self', time: '5–10 min', age: 'Adult', items: 20,
+    scoring: 'Each item 0–4. Total 0–80.',
+    cutoffs: 'Provisional PTSD diagnosis: total ≥31–33 (varies by population). DSM-5 symptom cluster rules also applied.',
+    psych: 'Cronbach\'s α ≈ 0.94; strong convergent validity with CAPS-5.',
+    copyright: 'free',
+    copyNote: 'Developed by the U.S. National Center for PTSD. Free for clinical and research use; registration encouraged.',
+    source: 'https://www.ptsd.va.gov/professional/assessment/adult-sr/ptsd-checklist.asp',
+    ref: 'Weathers FW, Litz BT, Keane TM, Palmieri PA, Marx BP, Schnurr PP. The PTSD Checklist for DSM-5 (PCL-5). National Center for PTSD; 2013.',
+  },
+  {
+    id: 'mmse', cat: 'mental', name: 'MMSE', zh: '简易精神状态检查',
+    full: 'Mini-Mental State Examination',
+    purpose: 'Brief 30-point cognitive screen used for dementia detection and severity staging.',
+    admin: 'clinician', time: '5–10 min', age: 'Adult / older adult', items: 11,
+    scoring: 'Total 0–30.',
+    cutoffs: '24–30 Normal · 18–23 Mild impairment · 0–17 Severe impairment (cutoffs adjusted for age and education).',
+    psych: 'Sensitivity 81%, specificity 89% for dementia at cutoff <24.',
+    copyright: 'copyrighted',
+    copyNote: 'Copyrighted by Psychological Assessment Resources (PAR) since 2000. License required for use. No interactive calculator provided here.',
+    source: 'https://www.parinc.com/Products/Pkey/237',
+    ref: 'Folstein MF, Folstein SE, McHugh PR. "Mini-mental state". A practical method for grading the cognitive state of patients for the clinician. J Psychiatr Res. 1975;12(3):189–198.',
+  },
+  {
+    id: 'moca', cat: 'mental', name: 'MoCA', zh: '蒙特利尔认知评估',
+    full: 'Montreal Cognitive Assessment',
+    purpose: 'Screens for mild cognitive impairment; more sensitive than MMSE for early changes.',
+    admin: 'clinician', time: '10 min', age: 'Adult', items: 30,
+    scoring: 'Total 0–30. Add 1 point if ≤12 years of education.',
+    cutoffs: '≥26 Normal · <26 Possible cognitive impairment',
+    psych: 'Sensitivity 90% for MCI, 100% for mild Alzheimer\'s; specificity 87%.',
+    copyright: 'copyrighted',
+    copyNote: 'Copyrighted by Dr. Ziad Nasreddine. Free for non-commercial clinical and research use after mandatory online certification (since 2020).',
+    source: 'https://mocacognition.com',
+    ref: 'Nasreddine ZS, Phillips NA, Bédirian V, et al. The Montreal Cognitive Assessment, MoCA: a brief screening tool for mild cognitive impairment. J Am Geriatr Soc. 2005;53(4):695–699.',
+  },
+
+  /* ---------------- QUALITY OF LIFE ---------------- */
+  {
+    id: 'sf36', cat: 'qol', name: 'SF-36', zh: '简明健康调查表',
+    full: 'Short Form Health Survey-36',
+    purpose: 'Generic measure of health-related quality of life across 8 domains.',
+    admin: 'self', time: '10 min', age: '14+', items: 36,
+    scoring: 'Items recoded and aggregated into 8 subscales (0–100, higher = better) plus PCS/MCS summary scores.',
+    cutoffs: 'Normative comparisons; no fixed cutoff.',
+    psych: 'Cronbach\'s α typically >0.80 for all subscales across populations.',
+    copyright: 'copyrighted',
+    copyNote: 'Licensed by QualityMetric / Optum. Free for non-funded academic research with registration.',
+    source: 'https://www.rand.org/health-care/surveys_tools/mos/36-item-short-form.html',
+    ref: 'Ware JE, Sherbourne CD. The MOS 36-Item Short-Form Health Survey (SF-36). I. Conceptual framework and item selection. Med Care. 1992;30(6):473–483.',
+  },
+  {
+    id: 'eq5d', cat: 'qol', name: 'EQ-5D', zh: '欧洲五维健康量表',
+    full: 'EuroQol 5-Dimensions',
+    purpose: 'Generic preference-based HRQoL measure used widely in cost-effectiveness analyses.',
+    admin: 'self', time: '2 min', age: '12+', items: 5,
+    scoring: 'Five dimensions (mobility, self-care, usual activities, pain/discomfort, anxiety/depression) plus VAS. Index calculated from country-specific value sets.',
+    cutoffs: 'Index range typically –0.59 to 1.0 (1 = full health).',
+    psych: 'Strong psychometric track record across hundreds of conditions.',
+    copyright: 'copyrighted',
+    copyNote: 'Owned by EuroQol Research Foundation. Free for non-commercial academic use upon registration.',
+    source: 'https://euroqol.org',
+    ref: 'EuroQol Group. EuroQol — a new facility for the measurement of health-related quality of life. Health Policy. 1990;16(3):199–208.',
+  },
+  {
+    id: 'whoqol', cat: 'qol', name: 'WHOQOL-BREF', zh: '世卫生命质量量表简版',
+    full: 'WHOQOL-BREF',
+    purpose: 'Cross-cultural quality of life across physical, psychological, social, and environmental domains.',
+    admin: 'self', time: '10 min', age: 'Adult', items: 26,
+    scoring: 'Items aggregated to 4 domain scores (4–20, transformed to 0–100).',
+    cutoffs: 'Normative comparisons.',
+    psych: 'Cronbach\'s α 0.66–0.84 across domains.',
+    copyright: 'free',
+    copyNote: 'Free for non-commercial use with WHO permission/registration.',
+    source: 'https://www.who.int/tools/whoqol/whoqol-bref',
+    ref: 'WHOQOL Group. Development of the World Health Organization WHOQOL-BREF quality of life assessment. Psychol Med. 1998;28(3):551–558.',
+  },
+
+  /* ---------------- PAIN ---------------- */
+  {
+    id: 'vas', cat: 'pain', name: 'VAS', zh: '视觉模拟评分',
+    full: 'Visual Analog Scale',
+    purpose: 'Subjective rating of pain intensity on a continuous 100 mm line.',
+    admin: 'self', time: '<1 min', age: '8+', items: 1,
+    scoring: 'Distance in mm from "no pain" anchor (0–100).',
+    cutoffs: '0–4 No / mild · 5–44 Mild · 45–74 Moderate · 75–100 Severe (mm).',
+    psych: 'High test–retest reliability; valid across many pain conditions.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: '',
+    ref: 'Huskisson EC. Measurement of pain. Lancet. 1974;2(7889):1127–1131.',
+  },
+  {
+    id: 'nrs', cat: 'pain', name: 'NRS', zh: '数字评分量表',
+    full: 'Numeric Rating Scale',
+    purpose: 'Verbal or written 0–10 rating of pain intensity.',
+    admin: 'self', time: '<1 min', age: '8+', items: 1,
+    scoring: 'Single integer 0–10.',
+    cutoffs: '0 None · 1–3 Mild · 4–6 Moderate · 7–10 Severe.',
+    psych: 'Comparable validity to VAS; preferred in elderly.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: '',
+    ref: 'Hartrick CT, Kovan JP, Shapiro S. The numeric rating scale for clinical pain measurement: a ratio measure? Pain Pract. 2003;3(4):310–316.',
+  },
+  {
+    id: 'bpi', cat: 'pain', name: 'BPI', zh: '简明疼痛量表',
+    full: 'Brief Pain Inventory',
+    purpose: 'Assesses pain severity and interference with daily function.',
+    admin: 'self', time: '5 min', age: 'Adult', items: 15,
+    scoring: 'Severity (4 items, 0–10 each) and interference (7 items, 0–10 each) subscale means.',
+    cutoffs: 'Severity 1–4 Mild · 5–6 Moderate · 7–10 Severe.',
+    psych: 'Cronbach\'s α >0.80 for both subscales.',
+    copyright: 'copyrighted',
+    copyNote: 'Copyright MD Anderson Cancer Center. Free for academic non-profit use after request.',
+    source: 'https://www.mdanderson.org/research/departments-labs-institutes/departments-divisions/symptom-research/symptom-assessment-tools/brief-pain-inventory.html',
+    ref: 'Cleeland CS, Ryan KM. Pain assessment: global use of the Brief Pain Inventory. Ann Acad Med Singap. 1994;23(2):129–138.',
+  },
+  {
+    id: 'mpq', cat: 'pain', name: 'McGill PQ', zh: '麦吉尔疼痛问卷',
+    full: 'McGill Pain Questionnaire',
+    purpose: 'Multidimensional assessment of pain quality, intensity, and location using descriptor categories.',
+    admin: 'self', time: '15 min', age: 'Adult', items: 78,
+    scoring: 'Pain Rating Index from descriptor categories; PPI 0–5; body diagram.',
+    cutoffs: 'No fixed cutoffs; used for descriptive comparison.',
+    psych: 'Decades of validation; sensitive to neuropathic vs nociceptive pain.',
+    copyright: 'free',
+    copyNote: 'Original MPQ in public domain; SF-MPQ is also widely used.',
+    source: '',
+    ref: 'Melzack R. The McGill Pain Questionnaire: major properties and scoring methods. Pain. 1975;1(3):277–299.',
+  },
+
+  /* ---------------- FUNCTIONAL ---------------- */
+  {
+    id: 'adl', cat: 'function', name: 'Katz ADL', zh: '日常生活活动能力',
+    full: 'Katz Activities of Daily Living',
+    purpose: 'Measures independence in 6 basic activities of daily living.',
+    admin: 'clinician', time: '5 min', age: 'Older adult', items: 6,
+    scoring: '1 point per independent activity (bathing, dressing, toileting, transferring, continence, feeding). Total 0–6.',
+    cutoffs: '6 Full · 4 Moderate impairment · ≤2 Severe impairment.',
+    psych: 'Strong predictive validity for mortality and institutionalization.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: '',
+    ref: 'Katz S, Ford AB, Moskowitz RW, et al. Studies of illness in the aged. The index of ADL. JAMA. 1963;185:914–919.',
+  },
+  {
+    id: 'iadl', cat: 'function', name: 'Lawton IADL', zh: '工具性日常生活能力',
+    full: 'Lawton Instrumental Activities of Daily Living',
+    purpose: 'Measures independence in 8 instrumental activities (telephone, shopping, food prep, housekeeping, laundry, transport, medication, finances).',
+    admin: 'clinician', time: '5 min', age: 'Older adult', items: 8,
+    scoring: 'Each item 0 or 1. Total 0–8 (women) or 0–5 (traditional male version).',
+    cutoffs: 'Higher = more independence.',
+    psych: 'Reliable across cultures; widely used in geriatrics.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: '',
+    ref: 'Lawton MP, Brody EM. Assessment of older people: self-maintaining and instrumental activities of daily living. Gerontologist. 1969;9(3):179–186.',
+  },
+  {
+    id: 'barthel', cat: 'function', name: 'Barthel Index', zh: 'Barthel指数',
+    full: 'Barthel Index of Activities of Daily Living',
+    purpose: 'Measures performance in 10 ADLs commonly used in stroke and rehabilitation.',
+    admin: 'clinician', time: '5 min', age: 'Adult', items: 10,
+    scoring: 'Items weighted 0–10 or 0–15. Total 0–100 (or 0–20 modified).',
+    cutoffs: '>60 Independent · 41–60 Partially dependent · ≤40 Very dependent.',
+    psych: 'Inter-rater κ ≈ 0.93.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: '',
+    ref: 'Mahoney FI, Barthel DW. Functional evaluation: the Barthel Index. Md State Med J. 1965;14:61–65.',
+  },
+  {
+    id: 'kps', cat: 'function', name: 'Karnofsky', zh: 'Karnofsky体能状态评分',
+    full: 'Karnofsky Performance Status',
+    purpose: 'Quantifies cancer patient\'s ability to perform ordinary tasks; used for prognosis.',
+    admin: 'clinician', time: '<1 min', age: 'Adult', items: 1,
+    scoring: '0–100 in 10-point increments.',
+    cutoffs: '100 Normal · 80–90 Normal activity with effort · 50–70 Unable to work, can self-care · 10–40 Disabled · 0 Dead.',
+    psych: 'Strong prognostic validity in oncology.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: '',
+    ref: 'Karnofsky DA, Burchenal JH. The clinical evaluation of chemotherapeutic agents in cancer. In: MacLeod CM, ed. Evaluation of Chemotherapeutic Agents. New York: Columbia University Press; 1949:191–205.',
+  },
+  {
+    id: 'ecog', cat: 'function', name: 'ECOG PS', zh: 'ECOG体能状态',
+    full: 'ECOG Performance Status',
+    purpose: 'Brief 0–5 scale of cancer patient performance status, widely used in trials.',
+    admin: 'clinician', time: '<1 min', age: 'Adult', items: 1,
+    scoring: '0 Fully active · 1 Restricted in strenuous activity · 2 Ambulatory, self-care, no work, up >50% · 3 Limited self-care, in bed/chair >50% · 4 Bedridden · 5 Dead.',
+    cutoffs: 'See scoring.',
+    psych: 'Reliable, simple, used as eligibility criterion in oncology trials.',
+    copyright: 'free',
+    copyNote: 'Public domain (ECOG-ACRIN).',
+    source: 'https://ecog-acrin.org/resources/ecog-performance-status/',
+    ref: 'Oken MM, Creech RH, Tormey DC, et al. Toxicity and response criteria of the Eastern Cooperative Oncology Group. Am J Clin Oncol. 1982;5(6):649–655.',
+  },
+
+  /* ---------------- CARDIO ---------------- */
+  {
+    id: 'nyha', cat: 'cardio', name: 'NYHA Class', zh: '纽约心脏协会心功能分级',
+    full: 'NYHA Functional Classification',
+    purpose: 'Classifies extent of heart failure based on symptom limitation.',
+    admin: 'clinician', time: '<1 min', age: 'Adult', items: 1,
+    scoring: 'Class I–IV based on symptom severity with activity.',
+    cutoffs: 'I No limitation · II Slight limitation · III Marked limitation · IV Symptoms at rest.',
+    psych: 'Subjective but widely used in trials and prognosis.',
+    copyright: 'free',
+    copyNote: 'Public formula.',
+    source: '',
+    ref: 'The Criteria Committee of the New York Heart Association. Nomenclature and Criteria for Diagnosis of Diseases of the Heart and Great Vessels. 9th ed. Boston: Little, Brown; 1994.',
+  },
+  {
+    id: 'cha2ds2', cat: 'cardio', name: 'CHA₂DS₂-VASc', zh: '房颤卒中风险评分',
+    full: 'CHA₂DS₂-VASc Stroke Risk Score',
+    purpose: 'Estimates annual stroke risk in patients with non-valvular atrial fibrillation.',
+    admin: 'clinician', time: '<1 min', age: 'Adult', items: 8,
+    scoring: 'CHF (1) + Hypertension (1) + Age ≥75 (2) + Diabetes (1) + Stroke/TIA (2) + Vascular disease (1) + Age 65–74 (1) + Female (1). Range 0–9.',
+    cutoffs: '0 Low (men) / 1 (women): no anticoagulation. ≥2: oral anticoagulation recommended.',
+    psych: 'Predictive c-statistic ≈ 0.61–0.72.',
+    copyright: 'free',
+    copyNote: 'Public formula.',
+    source: '',
+    ref: 'Lip GY, Nieuwlaat R, Pisters R, Lane DA, Crijns HJ. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach: the Euro Heart Survey on atrial fibrillation. Chest. 2010;137(2):263–272.',
+    calc: 'cha2ds2'
+  },
+  {
+    id: 'hasbled', cat: 'cardio', name: 'HAS-BLED', zh: 'HAS-BLED出血风险评分',
+    full: 'HAS-BLED Bleeding Risk Score',
+    purpose: 'Estimates major bleeding risk in patients on anticoagulation for atrial fibrillation.',
+    admin: 'clinician', time: '<1 min', age: 'Adult', items: 7,
+    scoring: 'Hypertension, Abnormal renal function, Abnormal liver function, Stroke, Bleeding history, Labile INR, Elderly (>65), Drugs, Alcohol — each 1 point.',
+    cutoffs: '0–2 Low/moderate · ≥3 High bleeding risk (caution, address modifiable factors; not a contraindication).',
+    psych: 'C-statistic ≈ 0.65–0.72 for major bleeding.',
+    copyright: 'free',
+    copyNote: 'Public formula.',
+    source: '',
+    ref: 'Pisters R, Lane DA, Nieuwlaat R, et al. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation. Chest. 2010;138(5):1093–1100.',
+    calc: 'hasbled'
+  },
+  {
+    id: 'grace', cat: 'cardio', name: 'GRACE', zh: 'GRACE评分',
+    full: 'GRACE ACS Risk Score',
+    purpose: 'Estimates in-hospital and 6-month mortality after acute coronary syndrome.',
+    admin: 'clinician', time: '2 min', age: 'Adult', items: 8,
+    scoring: 'Age, heart rate, SBP, creatinine, Killip class, cardiac arrest at admission, ST-segment deviation, elevated cardiac enzymes — weighted regression score.',
+    cutoffs: 'Low <109 · Intermediate 109–140 · High >140 (in-hospital).',
+    psych: 'C-statistic 0.83 for in-hospital mortality.',
+    copyright: 'free',
+    copyNote: 'Public formula; online calculators available.',
+    source: 'https://www.outcomes-umassmed.org/grace/',
+    ref: 'Granger CB, Goldberg RJ, Dabbous O, et al. Predictors of hospital mortality in the Global Registry of Acute Coronary Events. Arch Intern Med. 2003;163(19):2345–2353.',
+  },
+  {
+    id: 'timi', cat: 'cardio', name: 'TIMI Risk', zh: 'TIMI风险评分',
+    full: 'TIMI Risk Score for UA/NSTEMI',
+    purpose: 'Estimates 14-day risk of death, MI, or urgent revascularization in unstable angina / NSTEMI.',
+    admin: 'clinician', time: '<1 min', age: 'Adult', items: 7,
+    scoring: 'Age ≥65, ≥3 CAD risk factors, known CAD, aspirin use in past 7 days, severe angina (≥2 episodes/24h), ST changes ≥0.5 mm, elevated cardiac markers — each 1 point.',
+    cutoffs: '0–2 Low · 3–4 Intermediate · 5–7 High risk.',
+    psych: 'C-statistic ≈ 0.65.',
+    copyright: 'free',
+    copyNote: 'Public formula.',
+    source: '',
+    ref: 'Antman EM, Cohen M, Bernink PJ, et al. The TIMI risk score for unstable angina/non-ST elevation MI. JAMA. 2000;284(7):835–842.',
+  },
+  {
+    id: 'framingham', cat: 'cardio', name: 'Framingham', zh: 'Framingham心血管风险评分',
+    full: 'Framingham Risk Score',
+    purpose: 'Estimates 10-year risk of cardiovascular events.',
+    admin: 'clinician', time: '2 min', age: 'Adult', items: 6,
+    scoring: 'Age, sex, total cholesterol, HDL, SBP (treated/untreated), smoking — sex-specific point tables.',
+    cutoffs: '<10% Low · 10–20% Intermediate · >20% High 10-year CHD risk.',
+    psych: 'Well-validated; some overestimation in non-Western populations.',
+    copyright: 'free',
+    copyNote: 'Public formula.',
+    source: 'https://www.framinghamheartstudy.org/fhs-risk-functions/',
+    ref: 'D\'Agostino RB Sr, Vasan RS, Pencina MJ, et al. General cardiovascular risk profile for use in primary care. Circulation. 2008;117(6):743–753.',
+  },
+
+  /* ---------------- ONCO ---------------- */
+  {
+    id: 'ctcae', cat: 'onco', name: 'CTCAE', zh: '不良事件通用术语标准',
+    full: 'Common Terminology Criteria for Adverse Events',
+    purpose: 'Standardized grading (1–5) of adverse events in cancer clinical trials.',
+    admin: 'clinician', time: 'Per event', age: 'All', items: 'Hundreds',
+    scoring: 'Grade 1 Mild · 2 Moderate · 3 Severe · 4 Life-threatening · 5 Death.',
+    cutoffs: 'See CTCAE manual for each event.',
+    psych: 'Standard for trial reporting since 1983.',
+    copyright: 'free',
+    copyNote: 'Free, published by US National Cancer Institute.',
+    source: 'https://ctep.cancer.gov/protocoldevelopment/electronic_applications/ctc.htm',
+    ref: 'NCI. Common Terminology Criteria for Adverse Events (CTCAE) v5.0. Bethesda, MD: National Cancer Institute; 2017.',
+  },
+  {
+    id: 'recist', cat: 'onco', name: 'RECIST 1.1', zh: '实体瘤疗效评价标准',
+    full: 'Response Evaluation Criteria in Solid Tumors',
+    purpose: 'Standardized criteria for measuring tumor response to treatment in trials.',
+    admin: 'clinician', time: 'Per scan', age: 'All', items: 'N/A',
+    scoring: 'Sum of longest diameters of target lesions; categorized into CR, PR, SD, PD.',
+    cutoffs: 'CR: disappearance · PR: ≥30% decrease · PD: ≥20% increase or new lesion · SD: neither.',
+    psych: 'International standard.',
+    copyright: 'free',
+    copyNote: 'Free, published by EORTC and NCI.',
+    source: 'https://recist.eortc.org',
+    ref: 'Eisenhauer EA, Therasse P, Bogaerts J, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer. 2009;45(2):228–247.',
+  },
+
+  /* ---------------- PEDS ---------------- */
+  {
+    id: 'apgar', cat: 'peds', name: 'APGAR', zh: '阿普伽新生儿评分',
+    full: 'APGAR Newborn Score',
+    purpose: 'Rapid assessment of newborn at 1 and 5 minutes after birth.',
+    admin: 'clinician', time: '<1 min', age: 'Newborn', items: 5,
+    scoring: 'Appearance, Pulse, Grimace, Activity, Respiration — each 0, 1, or 2. Total 0–10.',
+    cutoffs: '7–10 Reassuring · 4–6 Moderately depressed · 0–3 Severely depressed (immediate resuscitation).',
+    psych: 'Universal newborn screening tool.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: '',
+    ref: 'Apgar V. A proposal for a new method of evaluation of the newborn infant. Curr Res Anesth Analg. 1953;32(4):260–267.',
+    calc: 'apgar'
+  },
+  {
+    id: 'bayley', cat: 'peds', name: 'Bayley Scales', zh: 'Bayley婴幼儿发育量表',
+    full: 'Bayley Scales of Infant and Toddler Development',
+    purpose: 'Comprehensive assessment of development in children 1–42 months.',
+    admin: 'clinician', time: '50–90 min', age: '1–42 months', items: 'Multi-subtest',
+    scoring: 'Composite scores in cognitive, language, motor, social-emotional, adaptive domains.',
+    cutoffs: 'Norm-referenced (mean 100, SD 15).',
+    psych: 'Gold standard for infant developmental assessment.',
+    copyright: 'copyrighted',
+    copyNote: 'Bayley-4 copyrighted by Pearson; trained examiner required. Not provided here.',
+    source: 'https://www.pearsonassessments.com',
+    ref: 'Bayley N. Bayley Scales of Infant and Toddler Development. 4th ed. San Antonio, TX: Pearson; 2019.',
+  },
+  {
+    id: 'denver', cat: 'peds', name: 'Denver II', zh: '丹佛发育筛查测验',
+    full: 'Denver Developmental Screening Test II',
+    purpose: 'Screens children birth to 6 years for developmental delays.',
+    admin: 'clinician', time: '15–20 min', age: '0–6 years', items: 125,
+    scoring: 'Items rated as pass/fail/refusal/no opportunity in 4 sectors (personal-social, fine motor, language, gross motor).',
+    cutoffs: 'Normal · Suspect · Untestable.',
+    psych: 'Sensitivity 56–83%, specificity 43–80%.',
+    copyright: 'copyrighted',
+    copyNote: 'Copyrighted by Denver Developmental Materials. License required.',
+    source: 'https://denverii.com',
+    ref: 'Frankenburg WK, Dodds J, Archer P, Shapiro H, Bresnick B. The Denver II: a major revision and restandardization of the Denver Developmental Screening Test. Pediatrics. 1992;89(1):91–97.',
+  },
+  {
+    id: 'mchat', cat: 'peds', name: 'M-CHAT-R/F', zh: '改良婴幼儿孤独症筛查量表',
+    full: 'Modified Checklist for Autism in Toddlers, Revised with Follow-Up',
+    purpose: 'Screens children 16–30 months for autism spectrum disorder.',
+    admin: 'self', time: '5 min', age: '16–30 months', items: 20,
+    scoring: 'Total of failed items. 0–2 Low risk · 3–7 Medium (follow-up interview) · 8–20 High risk.',
+    cutoffs: 'See scoring.',
+    psych: 'Sensitivity 0.85, specificity 0.99 in validation samples.',
+    copyright: 'free',
+    copyNote: 'Free for clinical, research, and educational use with attribution. Authors: Robins, Fein, Barton.',
+    source: 'https://mchatscreen.com',
+    ref: 'Robins DL, Casagrande K, Barton M, Chen CA, Dumont-Mathieu T, Fein D. Validation of the Modified Checklist for Autism in Toddlers, Revised with Follow-up (M-CHAT-R/F). Pediatrics. 2014;133(1):37–45.',
+  },
+  {
+    id: 'cdcmiles', cat: 'peds', name: 'CDC Milestones', zh: 'CDC发育里程碑',
+    full: 'CDC Developmental Milestones',
+    purpose: 'Age-based developmental milestone checklists used in pediatric surveillance (US CDC, updated 2022).',
+    admin: 'self', time: '5 min', age: '2 months–5 years', items: 'Per age',
+    scoring: 'Checklists by age — concern if missing milestones at the upper age bound.',
+    cutoffs: 'Refer for evaluation if milestones missed.',
+    psych: '2022 revision based on AAP expert consensus (75th percentile).',
+    copyright: 'free',
+    copyNote: 'US Government publication, public domain.',
+    source: 'https://www.cdc.gov/ncbddd/actearly/milestones/index.html',
+    ref: 'Zubler JM, Wiggins LD, Macias MM, et al. Evidence-Informed Milestones for Developmental Surveillance Tools. Pediatrics. 2022;149(3):e2021052138.',
+  },
+
+  /* ---------------- CRITICAL CARE ---------------- */
+  {
+    id: 'apache2', cat: 'critical', name: 'APACHE II', zh: 'APACHE II评分',
+    full: 'Acute Physiology and Chronic Health Evaluation II',
+    purpose: 'Severity-of-disease classification for ICU patients within 24h of admission.',
+    admin: 'clinician', time: '5–10 min', age: 'Adult', items: 12,
+    scoring: '12 acute physiology variables + age + chronic health. Range 0–71.',
+    cutoffs: 'Higher = greater predicted mortality (e.g. score 25 ≈ 50% mortality).',
+    psych: 'C-statistic ~0.85 for hospital mortality at validation.',
+    copyright: 'free',
+    copyNote: 'Public formula.',
+    source: '',
+    ref: 'Knaus WA, Draper EA, Wagner DP, Zimmerman JE. APACHE II: a severity of disease classification system. Crit Care Med. 1985;13(10):818–829.',
+  },
+  {
+    id: 'sofa', cat: 'critical', name: 'SOFA', zh: '序贯器官衰竭评估',
+    full: 'Sequential Organ Failure Assessment',
+    purpose: 'Tracks organ dysfunction in ICU patients across 6 systems.',
+    admin: 'clinician', time: '5 min', age: 'Adult', items: 6,
+    scoring: 'Respiratory, coagulation, liver, cardiovascular, CNS (GCS), renal — each 0–4. Total 0–24.',
+    cutoffs: 'ΔSOFA ≥2 from baseline supports sepsis (Sepsis-3).',
+    psych: 'Strong correlation with ICU mortality.',
+    copyright: 'free',
+    copyNote: 'Public formula.',
+    source: '',
+    ref: 'Vincent JL, Moreno R, Takala J, et al. The SOFA (Sepsis-related Organ Failure Assessment) score to describe organ dysfunction/failure. Intensive Care Med. 1996;22(7):707–710.',
+  },
+  {
+    id: 'gcs', cat: 'critical', name: 'GCS', zh: '格拉斯哥昏迷评分',
+    full: 'Glasgow Coma Scale',
+    purpose: 'Standard measure of impaired consciousness, especially in traumatic brain injury.',
+    admin: 'clinician', time: '<2 min', age: 'Adult / pediatric (modified)', items: 3,
+    scoring: 'Eye opening (1–4) + Verbal response (1–5) + Motor response (1–6). Total 3–15.',
+    cutoffs: '13–15 Mild · 9–12 Moderate · ≤8 Severe (coma; consider intubation).',
+    psych: 'Inter-rater reliability good when standardized.',
+    copyright: 'free',
+    copyNote: 'Public domain.',
+    source: 'https://www.glasgowcomascale.org',
+    ref: 'Teasdale G, Jennett B. Assessment of coma and impaired consciousness. A practical scale. Lancet. 1974;2(7872):81–84.',
+    calc: 'gcs'
+  },
+  {
+    id: 'qsofa', cat: 'critical', name: 'qSOFA', zh: '快速SOFA',
+    full: 'Quick SOFA',
+    purpose: 'Bedside screen for poor outcome in suspected infection outside the ICU (Sepsis-3).',
+    admin: 'clinician', time: '<1 min', age: 'Adult', items: 3,
+    scoring: 'Altered mental status (GCS<15), Respiratory rate ≥22, Systolic BP ≤100 — each 1 point. Total 0–3.',
+    cutoffs: '≥2 suggests greater risk of poor outcome; assess for sepsis.',
+    psych: 'Specificity high; sensitivity moderate. Not a diagnostic test.',
+    copyright: 'free',
+    copyNote: 'Public formula (Sepsis-3 consensus).',
+    source: '',
+    ref: 'Singer M, Deutschman CS, Seymour CW, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315(8):801–810.',
+    calc: 'qsofa'
+  },
+  {
+    id: 'nihss', cat: 'critical', name: 'NIHSS', zh: 'NIH卒中量表',
+    full: 'NIH Stroke Scale',
+    purpose: 'Quantifies stroke severity in acute ischemic stroke.',
+    admin: 'clinician', time: '5–10 min', age: 'Adult', items: 15,
+    scoring: '15 items examining LOC, gaze, visual fields, facial palsy, motor, ataxia, sensory, language, dysarthria, extinction. Total 0–42.',
+    cutoffs: '0 No stroke · 1–4 Minor · 5–15 Moderate · 16–20 Moderate–severe · 21–42 Severe.',
+    psych: 'Strong inter-rater reliability with certification.',
+    copyright: 'free',
+    copyNote: 'Public domain (US NIH).',
+    source: 'https://www.stroke.nih.gov/resources/scale.htm',
+    ref: 'Brott T, Adams HP Jr, Olinger CP, et al. Measurements of acute cerebral infarction: a clinical examination scale. Stroke. 1989;20(7):864–870.',
+  },
+
+  /* ---------------- RHEUM ---------------- */
+  {
+    id: 'das28', cat: 'rheum', name: 'DAS28', zh: '28关节疾病活动度评分',
+    full: 'Disease Activity Score-28',
+    purpose: 'Measures rheumatoid arthritis disease activity using 28 joints.',
+    admin: 'clinician', time: '5–10 min', age: 'Adult', items: 4,
+    scoring: 'Composite of tender joint count (28), swollen joint count (28), ESR or CRP, and patient global assessment.',
+    cutoffs: '<2.6 Remission · 2.6–3.2 Low · 3.2–5.1 Moderate · >5.1 High disease activity.',
+    psych: 'Validated across RA cohorts; standard outcome in RA trials.',
+    copyright: 'free',
+    copyNote: 'Public formula.',
+    source: '',
+    ref: 'Prevoo ML, van \'t Hof MA, Kuper HH, et al. Modified disease activity scores that include twenty-eight-joint counts. Arthritis Rheum. 1995;38(1):44–48.',
+  },
+  {
+    id: 'acr', cat: 'rheum', name: 'ACR Criteria', zh: 'ACR分类标准',
+    full: 'ACR/EULAR Classification Criteria',
+    purpose: 'Classification criteria for rheumatic diseases (e.g. RA, SLE) used in research and diagnosis.',
+    admin: 'clinician', time: '10 min', age: 'Adult', items: 'Varies',
+    scoring: 'Domain scores summed; threshold for classification varies by disease.',
+    cutoffs: 'See specific criteria (e.g. RA 2010: ≥6 of 10 points).',
+    psych: 'Periodically updated by ACR/EULAR consensus.',
+    copyright: 'free',
+    copyNote: 'Free, published by ACR.',
+    source: 'https://www.rheumatology.org',
+    ref: 'Aletaha D, Neogi T, Silman AJ, et al. 2010 Rheumatoid arthritis classification criteria: ACR/EULAR collaborative initiative. Arthritis Rheum. 2010;62(9):2569–2581.',
+  },
+
+  /* ---------------- DIABETES ---------------- */
+  {
+    id: 'hba1c', cat: 'diabetes', name: 'HbA1c', zh: '糖化血红蛋白',
+    full: 'Glycated Hemoglobin Interpretation',
+    purpose: 'Reflects average plasma glucose over the prior ~3 months; used for diagnosis and monitoring of diabetes.',
+    admin: 'clinician', time: 'Lab', age: 'All', items: 1,
+    scoring: 'Reported as % (NGSP) or mmol/mol (IFCC).',
+    cutoffs: '<5.7% Normal · 5.7–6.4% Prediabetes · ≥6.5% Diabetes (ADA). Treatment target generally <7% (individualized).',
+    psych: 'Standardized assay; affected by hemoglobinopathies and red cell turnover.',
+    copyright: 'free',
+    copyNote: 'Public guideline.',
+    source: 'https://diabetes.org',
+    ref: 'American Diabetes Association. Standards of Medical Care in Diabetes. Diabetes Care. Annual update.',
+  },
+  {
+    id: 'findrisc', cat: 'diabetes', name: 'FINDRISC', zh: '芬兰糖尿病风险评分',
+    full: 'Finnish Diabetes Risk Score',
+    purpose: 'Estimates 10-year risk of type 2 diabetes from non-invasive factors.',
+    admin: 'self', time: '3 min', age: 'Adult', items: 8,
+    scoring: 'Age, BMI, waist, physical activity, vegetable intake, BP medication, history of high glucose, family history of diabetes — total 0–26.',
+    cutoffs: '<7 Low · 7–11 Slightly elevated · 12–14 Moderate · 15–20 High · >20 Very high.',
+    psych: 'AUC ≈ 0.85 for incident diabetes; widely validated in Europe.',
+    copyright: 'free',
+    copyNote: 'Free for clinical and educational use (Finnish Diabetes Association).',
+    source: 'https://www.diabetes.fi',
+    ref: 'Lindström J, Tuomilehto J. The Diabetes Risk Score: a practical tool to predict type 2 diabetes risk. Diabetes Care. 2003;26(3):725–731.',
+  },
+];
+
+/* ============================================================
+   I18N
+   ============================================================ */
+const I18N = {
+  en: {
+    catalog: 'Catalog', references: 'References', about: 'About',
+    back: '← Back to catalog',
+    purpose: 'Purpose', admin: 'Administration', age: 'Age range', items: 'Items',
+    scoring: 'Scoring', cutoffs: 'Interpretation', psych: 'Psychometrics',
+    copyright: 'Copyright', source: 'Source', ref: 'Primary reference',
+    selfReport: 'Self-report', clinician: 'Clinician-administered',
+    free: 'Free / Public domain', cright: 'Copyrighted',
+    calculate: 'Calculate score', reset: 'Reset', print: 'Print',
+    yourScore: 'Your score', noCalc: 'No interactive calculator available for this scale (copyrighted or non-quantitative).',
+    disclaimer: 'For educational and research purposes only. Not a substitute for clinical judgment. Always verify with the original published source.',
+    crisisTitle: 'If you are in crisis',
+    crisisText: 'If you or someone you know is having thoughts of self-harm or suicide, please contact local emergency services immediately. International directory: findahelpline.com.',
+    noResults: 'No scales match your search.',
+    refTitle: 'Bibliography'
+  },
+  zh: {
+    catalog: '量表目录', references: '参考文献', about: '关于',
+    back: '← 返回目录',
+    purpose: '用途', admin: '施测方式', age: '适用年龄', items: '条目数',
+    scoring: '计分方法', cutoffs: '结果解读', psych: '心理测量学特性',
+    copyright: '版权', source: '来源', ref: '原始文献',
+    selfReport: '自评', clinician: '他评',
+    free: '免费 / 公共领域', cright: '版权所有',
+    calculate: '计算分数', reset: '重置', print: '打印',
+    yourScore: '您的得分', noCalc: '此量表暂无交互式计算器（版权所有或非量化量表）。',
+    disclaimer: '仅供教学和科研使用。不能替代临床判断。请始终参考原始发表文献核实。',
+    crisisTitle: '如果您正处于危机中',
+    crisisText: '如果您或您认识的人有自伤或自杀的想法，请立即联系当地急救服务。国际求助热线目录：findahelpline.com。',
+    noResults: '未找到匹配的量表。',
+    refTitle: '参考文献列表'
+  }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentLang = localStorage.getItem('msd-lang') || 'en';
+let currentCat = '';
+let currentDetail = null;
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function t(key) { return I18N[currentLang][key] || key; }
+
+function renderCategories() {
+  const list = document.getElementById('cat-list');
+  const counts = {};
+  SCALES.forEach(s => counts[s.cat] = (counts[s.cat] || 0) + 1);
+  let html = `<div class="cat-link ${currentCat === '' ? 'active' : ''}" data-cat="">
+    <span>${currentLang === 'zh' ? '全部' : 'All'}</span><span class="count">${SCALES.length}</span></div>`;
+  CATEGORIES.forEach(c => {
+    html += `<div class="cat-link ${currentCat === c.id ? 'active' : ''}" data-cat="${c.id}">
+      <span>${currentLang === 'zh' ? c.zh : c.en}</span><span class="count">${counts[c.id] || 0}</span></div>`;
+  });
+  list.innerHTML = html;
+  list.querySelectorAll('.cat-link').forEach(el => {
+    el.addEventListener('click', () => {
+      currentCat = el.dataset.cat;
+      renderCategories();
+      renderGrid();
+    });
+  });
+}
+
+function renderGrid() {
+  const grid = document.getElementById('scale-grid');
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const fc = document.getElementById('filter-copy').value;
+  const fa = document.getElementById('filter-admin').value;
+  const fcalc = document.getElementById('filter-calc').checked;
+
+  const filtered = SCALES.filter(s => {
+    if (currentCat && s.cat !== currentCat) return false;
+    if (fc && s.copyright !== fc) return false;
+    if (fa && s.admin !== fa) return false;
+    if (fcalc && !s.calc) return false;
+    if (q) {
+      const hay = (s.name + ' ' + s.full + ' ' + s.zh + ' ' + s.purpose + ' ' + s.cat).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="color:var(--text-muted);font-size:13px;padding:20px;">${t('noResults')}</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(s => `
+    <div class="scale-card" data-id="${s.id}">
+      <div class="scale-name">${s.name}</div>
+      <div class="scale-zh">${s.zh} · ${s.full}</div>
+      <div class="scale-purpose">${s.purpose}</div>
+      <div class="scale-tags">
+        <span class="tag ${s.copyright === 'free' ? 'free' : 'copyrighted'}">${s.copyright === 'free' ? t('free') : t('cright')}</span>
+        <span class="tag">${s.admin === 'self' ? t('selfReport') : t('clinician')}</span>
+        ${s.calc ? `<span class="tag calc">Calculator</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.scale-card').forEach(card => {
+    card.addEventListener('click', () => showDetail(card.dataset.id));
+  });
+}
+
+function showDetail(id) {
+  const s = SCALES.find(x => x.id === id);
+  if (!s) return;
+  currentDetail = s;
+  const cat = CATEGORIES.find(c => c.id === s.cat);
+  const html = `
+    <div class="detail-card">
+      <h2>${s.name} <span style="font-size:18px;color:var(--text-muted);font-family:'DM Mono',monospace;">— ${s.full}</span></h2>
+      <div class="zh-name">${s.zh}</div>
+      <div class="meta-row">
+        <span class="tag">${currentLang === 'zh' ? cat.zh : cat.en}</span>
+        <span class="tag ${s.copyright === 'free' ? 'free' : 'copyrighted'}">${s.copyright === 'free' ? t('free') : t('cright')}</span>
+        <span class="tag">${s.admin === 'self' ? t('selfReport') : t('clinician')}</span>
+        <span class="tag">${s.items} items</span>
+        <span class="tag">${s.time}</span>
+        <span class="tag">${s.age}</span>
+      </div>
+
+      <div class="detail-section">
+        <h3>${t('purpose')}</h3>
+        <p>${s.purpose}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>${t('scoring')}</h3>
+        <p>${s.scoring}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>${t('cutoffs')}</h3>
+        <p>${s.cutoffs}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>${t('psych')}</h3>
+        <p>${s.psych}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>${t('copyright')}</h3>
+        <p>${s.copyNote}</p>
+        ${s.source ? `<p>${t('source')}: <a href="${s.source}" target="_blank" rel="noopener">${s.source}</a></p>` : ''}
+      </div>
+
+      <div class="detail-section">
+        <h3>${t('ref')}</h3>
+        <p style="font-style:italic;">${s.ref}</p>
+      </div>
+
+      <div class="disclaimer">${t('disclaimer')}</div>
+
+      ${s.calc ? buildCalculator(s) : `<div class="detail-section"><p style="color:var(--text-muted);font-size:12px;">${t('noCalc')}</p></div>`}
+    </div>
+  `;
+  document.getElementById('detail-content').innerHTML = html;
+  switchPanel('detail');
+  if (s.calc) wireCalculator(s);
+}
+
+/* ============================================================
+   CALCULATORS
+   ============================================================ */
+const CALC_DEFS = {
+  phq9: {
+    title: 'PHQ-9 Interactive Scoring',
+    sub: 'Over the last 2 weeks, how often have you been bothered by any of the following problems?',
+    options: [
+      { v: 0, en: 'Not at all', zh: '完全没有' },
+      { v: 1, en: 'Several days', zh: '有几天' },
+      { v: 2, en: 'More than half', zh: '一半以上' },
+      { v: 3, en: 'Nearly every day', zh: '几乎每天' }
+    ],
+    questions: [
+      'Little interest or pleasure in doing things',
+      'Feeling down, depressed, or hopeless',
+      'Trouble falling or staying asleep, or sleeping too much',
+      'Feeling tired or having little energy',
+      'Poor appetite or overeating',
+      'Feeling bad about yourself — or that you are a failure',
+      'Trouble concentrating on things',
+      'Moving or speaking slowly, or being fidgety/restless',
+      'Thoughts that you would be better off dead, or of hurting yourself'
+    ],
+    interpret: function(score, answers) {
+      let sev, label;
+      if (score <= 4) { sev = 'minimal'; label = 'Minimal depression'; }
+      else if (score <= 9) { sev = 'mild'; label = 'Mild depression'; }
+      else if (score <= 14) { sev = 'moderate'; label = 'Moderate depression'; }
+      else if (score <= 19) { sev = 'moderate'; label = 'Moderately severe depression'; }
+      else { sev = 'severe'; label = 'Severe depression'; }
+      const crisis = answers[8] > 0;
+      return { sev, label, crisis,
+        text: `Total score ${score}/27 — ${label}. ` +
+              (score >= 10 ? 'A score of 10 or above warrants further evaluation for depressive disorder.' : 'No further action typically required based on this screen alone.')
+      };
+    }
+  },
+  gad7: {
+    title: 'GAD-7 Interactive Scoring',
+    sub: 'Over the last 2 weeks, how often have you been bothered by the following problems?',
+    options: [
+      { v: 0, en: 'Not at all', zh: '完全没有' },
+      { v: 1, en: 'Several days', zh: '有几天' },
+      { v: 2, en: 'More than half', zh: '一半以上' },
+      { v: 3, en: 'Nearly every day', zh: '几乎每天' }
+    ],
+    questions: [
+      'Feeling nervous, anxious, or on edge',
+      'Not being able to stop or control worrying',
+      'Worrying too much about different things',
+      'Trouble relaxing',
+      'Being so restless that it is hard to sit still',
+      'Becoming easily annoyed or irritable',
+      'Feeling afraid as if something awful might happen'
+    ],
+    interpret: function(score) {
+      let sev, label;
+      if (score <= 4) { sev = 'minimal'; label = 'Minimal anxiety'; }
+      else if (score <= 9) { sev = 'mild'; label = 'Mild anxiety'; }
+      else if (score <= 14) { sev = 'moderate'; label = 'Moderate anxiety'; }
+      else { sev = 'severe'; label = 'Severe anxiety'; }
+      return { sev, label, text: `Total score ${score}/21 — ${label}. ` + (score >= 10 ? 'Further evaluation for an anxiety disorder is recommended.' : 'No further action typically required based on this screen alone.') };
+    }
+  },
+  pss10: {
+    title: 'PSS-10 Interactive Scoring',
+    sub: 'In the last month, how often have you felt the following?',
+    options: [
+      { v: 0, en: 'Never', zh: '从不' },
+      { v: 1, en: 'Almost never', zh: '几乎从不' },
+      { v: 2, en: 'Sometimes', zh: '有时' },
+      { v: 3, en: 'Fairly often', zh: '常常' },
+      { v: 4, en: 'Very often', zh: '非常常' }
+    ],
+    questions: [
+      'Been upset because of something that happened unexpectedly',
+      'Felt unable to control the important things in your life',
+      'Felt nervous and stressed',
+      'Felt confident about your ability to handle personal problems',  // reverse
+      'Felt that things were going your way',                            // reverse
+      'Found you could not cope with all the things you had to do',
+      'Been able to control irritations in your life',                   // reverse
+      'Felt that you were on top of things',                             // reverse
+      'Been angered because of things outside your control',
+      'Felt difficulties piling up so high you could not overcome them'
+    ],
+    reverse: [3, 4, 6, 7],
+    interpret: function(score) {
+      let sev, label;
+      if (score <= 13) { sev = 'minimal'; label = 'Low perceived stress'; }
+      else if (score <= 26) { sev = 'moderate'; label = 'Moderate perceived stress'; }
+      else { sev = 'severe'; label = 'High perceived stress'; }
+      return { sev, label, text: `Total score ${score}/40 — ${label}.` };
+    }
+  },
+  who5: {
+    title: 'WHO-5 Well-Being Index',
+    sub: 'Over the last 2 weeks…',
+    options: [
+      { v: 5, en: 'All of the time', zh: '所有时间' },
+      { v: 4, en: 'Most of the time', zh: '大部分时间' },
+      { v: 3, en: 'More than half', zh: '一半以上时间' },
+      { v: 2, en: 'Less than half', zh: '一半以下时间' },
+      { v: 1, en: 'Some of the time', zh: '少数时间' },
+      { v: 0, en: 'At no time', zh: '没有时间' }
+    ],
+    questions: [
+      'I have felt cheerful and in good spirits',
+      'I have felt calm and relaxed',
+      'I have felt active and vigorous',
+      'I woke up feeling fresh and rested',
+      'My daily life has been filled with things that interest me'
+    ],
+    interpret: function(score) {
+      const pct = score * 4;
+      let sev, label;
+      if (pct >= 51) { sev = 'minimal'; label = 'Good well-being'; }
+      else if (pct >= 29) { sev = 'mild'; label = 'Reduced well-being'; }
+      else { sev = 'severe'; label = 'Likely depression — further assessment recommended'; }
+      return { sev, label, text: `Raw ${score}/25 → ${pct}/100. ${label}.`, override: pct };
+    }
+  },
+  epds: {
+    title: 'EPDS Interactive Scoring',
+    sub: 'In the past 7 days…',
+    options: [
+      { v: 0, en: '0 — Least', zh: '0 — 最少' },
+      { v: 1, en: '1', zh: '1' },
+      { v: 2, en: '2', zh: '2' },
+      { v: 3, en: '3 — Most', zh: '3 — 最多' }
+    ],
+    questions: [
+      'I have been able to laugh and see the funny side of things',         // 0=as much as always, 3=not at all
+      'I have looked forward with enjoyment to things',
+      'I have blamed myself unnecessarily when things went wrong',
+      'I have been anxious or worried for no good reason',
+      'I have felt scared or panicky for no very good reason',
+      'Things have been getting on top of me',
+      'I have been so unhappy that I have had difficulty sleeping',
+      'I have felt sad or miserable',
+      'I have been so unhappy that I have been crying',
+      'The thought of harming myself has occurred to me'
+    ],
+    interpret: function(score, answers) {
+      let sev, label;
+      if (score < 10) { sev = 'minimal'; label = 'Low likelihood of depression'; }
+      else if (score < 13) { sev = 'mild'; label = 'Possible depression'; }
+      else { sev = 'severe'; label = 'Probable depression'; }
+      const crisis = answers[9] > 0;
+      return { sev, label, crisis, text: `Total score ${score}/30 — ${label}.` };
+    }
+  },
+  audit: {
+    title: 'AUDIT Interactive Scoring',
+    sub: 'Alcohol use in the past year',
+    questions: [
+      { q: 'How often do you have a drink containing alcohol?',
+        opts: ['Never (0)','Monthly or less (1)','2–4 times/month (2)','2–3 times/week (3)','≥4 times/week (4)'] },
+      { q: 'How many drinks on a typical day when drinking?',
+        opts: ['1–2 (0)','3–4 (1)','5–6 (2)','7–9 (3)','≥10 (4)'] },
+      { q: 'How often do you have ≥6 drinks on one occasion?',
+        opts: ['Never (0)','<Monthly (1)','Monthly (2)','Weekly (3)','Daily (4)'] },
+      { q: 'Past year: unable to stop drinking once started?',
+        opts: ['Never (0)','<Monthly (1)','Monthly (2)','Weekly (3)','Daily (4)'] },
+      { q: 'Past year: failed to do what was expected because of drinking?',
+        opts: ['Never (0)','<Monthly (1)','Monthly (2)','Weekly (3)','Daily (4)'] },
+      { q: 'Past year: needed first drink in morning to get going?',
+        opts: ['Never (0)','<Monthly (1)','Monthly (2)','Weekly (3)','Daily (4)'] },
+      { q: 'Past year: feelings of guilt or remorse after drinking?',
+        opts: ['Never (0)','<Monthly (1)','Monthly (2)','Weekly (3)','Daily (4)'] },
+      { q: 'Past year: unable to remember what happened the night before?',
+        opts: ['Never (0)','<Monthly (1)','Monthly (2)','Weekly (3)','Daily (4)'] },
+      { q: 'Have you or someone else been injured because of drinking?',
+        opts: ['No (0)','Yes, but not in past year (2)','Yes, during past year (4)'] },
+      { q: 'Has anyone been concerned about your drinking or suggested you cut down?',
+        opts: ['No (0)','Yes, but not in past year (2)','Yes, during past year (4)'] }
+    ],
+    customOptions: true,
+    interpret: function(score) {
+      let sev, label;
+      if (score <= 7) { sev = 'minimal'; label = 'Low risk'; }
+      else if (score <= 15) { sev = 'mild'; label = 'Hazardous drinking'; }
+      else if (score <= 19) { sev = 'moderate'; label = 'Harmful drinking'; }
+      else { sev = 'severe'; label = 'Possible alcohol dependence'; }
+      return { sev, label, text: `Total score ${score}/40 — ${label}.` };
+    }
+  },
+  cha2ds2: {
+    title: 'CHA₂DS₂-VASc Score',
+    sub: 'Stroke risk in non-valvular atrial fibrillation. Check all that apply.',
+    checkboxes: true,
+    items: [
+      { label: 'Congestive heart failure', pts: 1 },
+      { label: 'Hypertension', pts: 1 },
+      { label: 'Age ≥75 years', pts: 2 },
+      { label: 'Diabetes mellitus', pts: 1 },
+      { label: 'Stroke / TIA / thromboembolism', pts: 2 },
+      { label: 'Vascular disease (prior MI, PAD, aortic plaque)', pts: 1 },
+      { label: 'Age 65–74 years', pts: 1 },
+      { label: 'Sex category — Female', pts: 1 }
+    ],
+    interpret: function(score) {
+      let sev, label;
+      if (score === 0) { sev = 'minimal'; label = 'Low risk'; }
+      else if (score === 1) { sev = 'mild'; label = 'Low–moderate risk'; }
+      else { sev = 'moderate'; label = 'Increased risk'; }
+      const risks = ['0%','1.3%','2.2%','3.2%','4.0%','6.7%','9.8%','9.6%','6.7%','15.2%'];
+      return { sev, label, text: `Score ${score} — adjusted annual stroke risk ≈ ${risks[Math.min(score,9)]} (Lip 2010). Anticoagulation: score ≥2 (men) or ≥3 (women) → recommended.` };
+    }
+  },
+  hasbled: {
+    title: 'HAS-BLED Score',
+    sub: 'Major bleeding risk in AF patients on anticoagulation. Check all that apply.',
+    checkboxes: true,
+    items: [
+      { label: 'Hypertension (uncontrolled, SBP >160)', pts: 1 },
+      { label: 'Abnormal renal function (Cr >200 µmol/L, dialysis, transplant)', pts: 1 },
+      { label: 'Abnormal liver function (cirrhosis, bilirubin >2×, AST/ALT >3×)', pts: 1 },
+      { label: 'Stroke (prior history)', pts: 1 },
+      { label: 'Bleeding history or predisposition', pts: 1 },
+      { label: 'Labile INR (TTR <60%)', pts: 1 },
+      { label: 'Elderly (age >65)', pts: 1 },
+      { label: 'Drugs (antiplatelet, NSAID)', pts: 1 },
+      { label: 'Alcohol (≥8 units/week)', pts: 1 }
+    ],
+    interpret: function(score) {
+      let sev, label;
+      if (score <= 2) { sev = 'minimal'; label = 'Low–moderate bleeding risk'; }
+      else { sev = 'severe'; label = 'High bleeding risk'; }
+      return { sev, label, text: `Score ${score}/9 — ${label}. A high score should prompt addressing modifiable risk factors but is NOT a contraindication to anticoagulation.` };
+    }
+  },
+  apgar: {
+    title: 'APGAR Newborn Score',
+    sub: 'Score at 1 and 5 minutes after birth.',
+    questions: [
+      'Appearance (color)',
+      'Pulse (heart rate)',
+      'Grimace (reflex irritability)',
+      'Activity (muscle tone)',
+      'Respiration'
+    ],
+    customLabels: [
+      ['Blue/pale (0)','Body pink, extremities blue (1)','Completely pink (2)'],
+      ['Absent (0)','<100 bpm (1)','≥100 bpm (2)'],
+      ['No response (0)','Grimace (1)','Cry / active withdrawal (2)'],
+      ['Limp (0)','Some flexion (1)','Active motion (2)'],
+      ['Absent (0)','Slow, irregular (1)','Good, crying (2)']
+    ],
+    options: [
+      { v: 0, en: '0', zh: '0' },
+      { v: 1, en: '1', zh: '1' },
+      { v: 2, en: '2', zh: '2' }
+    ],
+    interpret: function(score) {
+      let sev, label;
+      if (score >= 7) { sev = 'minimal'; label = 'Reassuring'; }
+      else if (score >= 4) { sev = 'moderate'; label = 'Moderately depressed — may need stimulation/oxygen'; }
+      else { sev = 'severe'; label = 'Severely depressed — immediate resuscitation required'; }
+      return { sev, label, text: `Total ${score}/10 — ${label}.` };
+    }
+  },
+  gcs: {
+    title: 'Glasgow Coma Scale',
+    sub: 'Best response in each category.',
+    questions: ['Eye opening response','Verbal response','Motor response'],
+    customLabels: [
+      ['None (1)','To pain (2)','To voice (3)','Spontaneous (4)'],
+      ['None (1)','Incomprehensible sounds (2)','Inappropriate words (3)','Confused (4)','Oriented (5)'],
+      ['None (1)','Extension to pain (2)','Flexion to pain (3)','Withdraws from pain (4)','Localizes pain (5)','Obeys commands (6)']
+    ],
+    customValues: [[1,2,3,4],[1,2,3,4,5],[1,2,3,4,5,6]],
+    interpret: function(score) {
+      let sev, label;
+      if (score >= 13) { sev = 'minimal'; label = 'Mild head injury'; }
+      else if (score >= 9) { sev = 'moderate'; label = 'Moderate head injury'; }
+      else { sev = 'severe'; label = 'Severe head injury / coma'; }
+      return { sev, label, text: `GCS ${score}/15 — ${label}. ${score <= 8 ? 'Consider intubation for airway protection.' : ''}` };
+    }
+  },
+  qsofa: {
+    title: 'qSOFA Score',
+    sub: 'Bedside screen for poor outcome in suspected infection. Check all that apply.',
+    checkboxes: true,
+    items: [
+      { label: 'Altered mental status (GCS < 15)', pts: 1 },
+      { label: 'Respiratory rate ≥ 22 breaths/min', pts: 1 },
+      { label: 'Systolic blood pressure ≤ 100 mmHg', pts: 1 }
+    ],
+    interpret: function(score) {
+      let sev, label;
+      if (score < 2) { sev = 'minimal'; label = 'Lower risk'; }
+      else { sev = 'severe'; label = 'Higher risk of poor outcome'; }
+      return { sev, label, text: `qSOFA ${score}/3 — ${label}. ` + (score >= 2 ? 'Investigate for organ dysfunction; possible sepsis (Sepsis-3).' : '') };
+    }
+  }
+};
+
+function buildCalculator(scale) {
+  const def = CALC_DEFS[scale.calc];
+  if (!def) return '';
+  let html = `<div class="calculator" id="calc-${scale.id}">
+    <h3>${def.title}</h3>
+    <div class="calc-sub">${def.sub}</div>`;
+
+  if (def.checkboxes) {
+    def.items.forEach((item, i) => {
+      html += `<label class="calc-checkbox">
+        <input type="checkbox" data-pts="${item.pts}">
+        <span>${item.label}</span>
+        <span class="pts">+${item.pts}</span>
+      </label>`;
+    });
+  } else if (def.customOptions) {
+    def.questions.forEach((q, i) => {
+      html += `<div class="calc-q"><div class="q-text"><span class="num">${i+1}.</span>${q.q}</div><div class="calc-options">`;
+      q.opts.forEach((opt, j) => {
+        const m = opt.match(/\((\d+)\)/);
+        const v = m ? parseInt(m[1]) : j;
+        html += `<label><input type="radio" name="q${i}" value="${v}"><span>${opt}</span></label>`;
+      });
+      html += `</div></div>`;
+    });
+  } else {
+    def.questions.forEach((q, i) => {
+      html += `<div class="calc-q"><div class="q-text"><span class="num">${i+1}.</span>${q}</div><div class="calc-options">`;
+      const labels = def.customLabels ? def.customLabels[i] : null;
+      const values = def.customValues ? def.customValues[i] : def.options.map(o => o.v);
+      if (labels) {
+        labels.forEach((lab, j) => {
+          html += `<label><input type="radio" name="q${i}" value="${values[j]}"><span>${lab}</span></label>`;
+        });
+      } else {
+        def.options.forEach(opt => {
+          html += `<label><input type="radio" name="q${i}" value="${opt.v}"><span>${currentLang === 'zh' ? opt.zh : opt.en}</span></label>`;
+        });
+      }
+      html += `</div></div>`;
+    });
+  }
+
+  html += `<div class="calc-actions">
+    <button class="btn" id="calc-go">${t('calculate')}</button>
+    <button class="btn secondary" id="calc-reset">${t('reset')}</button>
+    <button class="btn secondary" id="calc-print">${t('print')}</button>
+  </div>
+  <div class="calc-result" id="calc-result"></div>
+  </div>`;
+  return html;
+}
+
+function wireCalculator(scale) {
+  const def = CALC_DEFS[scale.calc];
+  const root = document.getElementById('calc-' + scale.id);
+  if (!root) return;
+  const resultEl = root.querySelector('#calc-result');
+
+  root.querySelector('#calc-go').addEventListener('click', () => {
+    let score = 0;
+    let answers = [];
+    let allAnswered = true;
+
+    if (def.checkboxes) {
+      root.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        if (cb.checked) score += parseInt(cb.dataset.pts);
+      });
+    } else {
+      const n = def.questions.length;
+      for (let i = 0; i < n; i++) {
+        const sel = root.querySelector(`input[name="q${i}"]:checked`);
+        if (!sel) { allAnswered = false; break; }
+        let v = parseInt(sel.value);
+        if (def.reverse && def.reverse.includes(i)) v = 4 - v;
+        answers.push(v);
+        score += v;
+      }
+      if (!allAnswered) {
+        resultEl.className = 'calc-result show severe';
+        resultEl.innerHTML = `<div style="color:var(--danger);font-size:13px;">Please answer every item before calculating.</div>`;
+        return;
+      }
+    }
+
+    const result = def.interpret(score, answers);
+    resultEl.className = 'calc-result show ' + result.sev;
+    let html = `<div class="severity">${result.label}</div>
+      <div class="score">${result.override !== undefined ? result.override : score}${result.override !== undefined ? '/100' : ''}</div>
+      <div class="score-label">${t('yourScore')}</div>
+      <div class="interpretation">${result.text}</div>`;
+    if (result.crisis) {
+      html += `<div class="crisis"><strong>${t('crisisTitle')}</strong>${t('crisisText')}</div>`;
+    }
+    html += `<div class="disclaimer" style="margin-top:14px;">${t('disclaimer')}</div>`;
+    html += `<div style="font-size:11px;color:var(--text-muted);margin-top:10px;font-style:italic;">${scale.ref}</div>`;
+    resultEl.innerHTML = html;
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  root.querySelector('#calc-reset').addEventListener('click', () => {
+    root.querySelectorAll('input').forEach(i => { i.checked = false; });
+    resultEl.className = 'calc-result';
+    resultEl.innerHTML = '';
+  });
+
+  root.querySelector('#calc-print').addEventListener('click', () => window.print());
+}
+
+/* ============================================================
+   REFERENCES PANEL
+   ============================================================ */
+function renderReferences() {
+  const root = document.getElementById('ref-list');
+  let html = '';
+  CATEGORIES.forEach(c => {
+    const items = SCALES.filter(s => s.cat === c.id);
+    if (items.length === 0) return;
+    html += `<div class="ref-cat"><h3>${currentLang === 'zh' ? c.zh : c.en}</h3><ul>`;
+    items.forEach(s => {
+      html += `<li><strong>${s.name}</strong> — ${s.ref}</li>`;
+    });
+    html += `</ul></div>`;
+  });
+  root.innerHTML = html;
+}
+
+/* ============================================================
+   PANEL SWITCHING & EVENT WIRING
+   ============================================================ */
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name !== 'detail') {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchPanel(tab.dataset.tab));
+});
+
+document.getElementById('back-btn').addEventListener('click', () => switchPanel('catalog'));
+
+['search','filter-copy','filter-admin'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderGrid);
+});
+document.getElementById('filter-calc').addEventListener('change', renderGrid);
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentLang = btn.dataset.lang;
+    localStorage.setItem('msd-lang', currentLang);
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang));
+    renderCategories();
+    renderGrid();
+    renderReferences();
+    if (currentDetail) showDetail(currentDetail.id);
+  });
+});
+
+/* Init */
+document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang));
+renderCategories();
+renderGrid();
+renderReferences();
+</script>
+</body>
+</html>
